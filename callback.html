@@ -2,6 +2,7 @@
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="budgetoverblik-production-v1" content="windows-personal-preview">
+<meta name="budgetoverblik-production-ios-v1" content="personal-preview">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>BudgetOverblik · Bankretur</title>
 <style>body{font:16px system-ui;background:#edf2f4;color:#142c3d;margin:0}main{max-width:460px;margin:10vh auto;background:white;padding:28px;border-radius:12px}a{display:block;margin:16px 0;padding:14px;background:#006f68;color:white;border-radius:9px;text-align:center;text-decoration:none}h1{color:#006f68}</style></head>
@@ -22,13 +23,14 @@
  if(fragment)return;
  const p=new URLSearchParams(query), keys=[...p.keys()];
  const state=p.get('state'), code=p.get('code');
- if(keys.length!==new Set(keys).size||!/^prod-BO2W[A-Za-z0-9_-]{39}$/.test(state||''))return;
+ if(keys.length!==new Set(keys).size||!/^prod-BO2[WI][A-Za-z0-9_-]{39}$/.test(state||''))return;
  const failed=p.has('error');
  if(failed){
    if(!p.get('error')||keys.some(k=>!['state','error','error_description'].includes(k)))return;
  }else if(keys.length!==2||!code||code.length>4096||/[\u0000-\u001f\u007f-\u009f]/.test(code))return;
- status.textContent=failed?'Bankgodkendelse afbrudt. Gå tilbage til appen.':'Bankens svar er modtaget. Fortsæt på samme PC.';
- add('Tilbage til Windows','http://127.0.0.1:8767/production/',failed?{state,error:'access_denied'}:{state,code});
+ const ios=state.startsWith('prod-BO2I');
+ status.textContent=failed?'Bankgodkendelse afbrudt. Gå tilbage til appen.':'Bankens svar er modtaget. Fortsæt på samme enhed.';
+ add(ios?'Tilbage til iPhone':'Tilbage til Windows',ios?'budgetoverblik-production://callback':'http://127.0.0.1:8767/production/',failed?{state,error:'access_denied'}:{state,code});
  setTimeout(()=>{links.replaceChildren();status.textContent='Returlinket er udløbet. Gå tilbage til appen.';},300000);
 })();
 </script></body></html>
